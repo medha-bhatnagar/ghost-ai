@@ -1,4 +1,5 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { errorResponse } from "@/lib/api";
 
 // The env vars may be unset, blank, or absolute URLs. An empty path here would
 // make every route public, so those cases use the fallback.
@@ -19,9 +20,17 @@ function isPublicPath(pathname: string) {
 }
 
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicPath(request.nextUrl.pathname)) {
-    await auth.protect();
+  const { pathname } = request.nextUrl;
+  if (isPublicPath(pathname)) return;
+
+  // `auth.protect()` answers signed-out API requests with a 404 or a redirect.
+  if (pathname.startsWith("/api/")) {
+    const { userId } = await auth();
+    if (!userId) return errorResponse(401, "Unauthorized");
+    return;
   }
+
+  await auth.protect();
 });
 
 export const config = {
