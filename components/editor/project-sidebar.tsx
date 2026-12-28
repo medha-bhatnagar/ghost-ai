@@ -10,7 +10,8 @@ import type { Project } from "@/types/project"
 
 interface ProjectSidebarProps {
   isOpen: boolean
-  projects: Project[]
+  ownedProjects: Project[]
+  sharedProjects: Project[]
   onClose: () => void
   onCreateProject: () => void
   onRenameProject: (project: Project) => void
@@ -19,7 +20,8 @@ interface ProjectSidebarProps {
 
 export function ProjectSidebar({
   isOpen,
-  projects,
+  ownedProjects,
+  sharedProjects,
   onClose,
   onCreateProject,
   onRenameProject,
@@ -30,13 +32,15 @@ export function ProjectSidebar({
       value: "my-projects",
       label: "My Projects",
       emptyMessage: "No projects yet",
-      projects: projects.filter((project) => project.role === "owner"),
+      projects: ownedProjects,
+      isOwned: true,
     },
     {
       value: "shared",
       label: "Shared",
       emptyMessage: "No shared projects yet",
-      projects: projects.filter((project) => project.role === "collaborator"),
+      projects: sharedProjects,
+      isOwned: false,
     },
   ]
 
@@ -88,6 +92,7 @@ export function ProjectSidebar({
               {tab.projects.length > 0 ? (
                 <ProjectList
                   projects={tab.projects}
+                  isOwned={tab.isOwned}
                   onRename={onRenameProject}
                   onDelete={onDeleteProject}
                 />

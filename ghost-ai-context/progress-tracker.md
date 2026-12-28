@@ -4,20 +4,21 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Foundation: design system, editor chrome, auth, project dialogs, database schema, and project APIs complete
+- Foundation: design system, editor chrome, auth, project dialogs, database schema, project APIs, and wired editor home complete
 
 ## Current Goal
 
-- Start `feature-specs/07-wire-editor-home.md`.
+- Start `feature-specs/08-editor-workspace-shell.md`.
 
 ## Completed
 
 - 01 Design system (`feature-specs/01-design-system.md`): shadcn/ui, Lucide, `cn()`, and the dark palette in `globals.css`.
 - 02 Editor chrome (`feature-specs/02-editor-chrome.md`): `EditorNavbar`, `ProjectSidebar`, and the `EditorDialog` pattern in `components/editor/`.
 - 03 Auth (`feature-specs/03-auth.md`): Clerk provider and theme, `/sign-in` and `/sign-up` pages, default-deny `proxy.ts`, `/` redirects, and `UserButton` in the editor navbar.
-- 04 Project dialogs and editor home (`feature-specs/04-project-dialogs.md`): editor home, Create/Rename/Delete dialogs, owner-only sidebar actions, and the mobile scrim. Uses mock data; changes reset on reload.
+- 04 Project dialogs and editor home (`feature-specs/04-project-dialogs.md`): editor home, Create/Rename/Delete dialogs, owner-only sidebar actions, and the mobile scrim.
 - 05 Prisma (`feature-specs/05-prisma.md`): `Project` and `ProjectCollaborator` models, the `lib/prisma.ts` singleton, and the applied `init_projects` migration.
-- 06 Project APIs (`feature-specs/06-project-apis.md`): list, create, rename, and delete under `app/api/projects`. The UI still uses mock data until spec 07.
+- 06 Project APIs (`feature-specs/06-project-apis.md`): list, create, rename, and delete under `app/api/projects`.
+- 07 Wire editor home (`feature-specs/07-wire-editor-home.md`): `/editor` loads owned and shared projects on the server, and the dialogs save through the API. Create navigates to `/editor/[roomId]`, which returns a 404 until spec 08.
 
 ## In Progress
 
@@ -25,7 +26,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- 07 Wire editor home (`feature-specs/07-wire-editor-home.md`)
+- 08 Editor workspace shell (`feature-specs/08-editor-workspace-shell.md`)
 
 ## Open Questions
 
@@ -40,7 +41,9 @@ Update this file whenever the current phase, active feature, or implementation s
 - `proxy.ts` protects every route except the paths in `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL`. It compares paths directly because Clerk deprecated `createRouteMatcher`. Pages and server actions that touch user data must also call `auth.protect()` themselves.
 - The auth pages' left panel is tinted with `bg-brand-dim` and shows an example prompt and its diagram (`components/auth/example-architecture.tsx`), hidden on short screens.
 - Clerk theming lives in `lib/clerk-appearance.ts`: the `dark` theme with variables pointing at `globals.css` tokens.
-- `hooks/use-project-dialogs.ts` owns the project list, dialog, form, and loading state. It simulates each request with a short delay over `lib/mock-projects.ts`; spec 07 replaces both with the real API.
+- `hooks/use-project-actions.ts` owns the dialog, form, error, and loading state, and calls the project API. It calls `router.refresh()` after every change, including ones that navigate, because the client cache would otherwise show the old list on Back.
+- The project ID is also the Liveblocks room ID and the `[roomId]` in the workspace URL. `lib/room-id.ts` builds it from the name slug and a random suffix. `POST /api/projects` accepts it as an optional `id`. Renaming does not change it.
+- `lib/projects.ts` loads the owned and shared lists. Sharing matches the user's verified primary email, so store `ProjectCollaborator.email` in lowercase.
 - Prisma stays on version 7: `@prisma/client` and `@prisma/adapter-pg` have no stable 8 release. `prisma7.config.ts` must stay in the project root, or the CLI does not find it. It reads `DATABASE_URL` from `.env.local`, then `.env`.
 - Import `prisma` from `lib/prisma.ts` and types from `@/app/generated/prisma/client`, not from `@prisma/client`.
 - Signed-out `/api/*` requests get a JSON 401 from `proxy.ts`. Route handlers check `auth()` again and return 401 themselves, because `auth.protect()` answers API requests with a 404 or a redirect.

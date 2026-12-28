@@ -7,12 +7,14 @@ import type { Project } from "@/types/project"
 
 interface ProjectListProps {
   projects: Project[]
+  isOwned: boolean
   onRename: (project: Project) => void
   onDelete: (project: Project) => void
 }
 
 export function ProjectList({
   projects,
+  isOwned,
   onRename,
   onDelete,
 }: ProjectListProps) {
@@ -29,7 +31,7 @@ export function ProjectList({
           >
             {project.name}
           </span>
-          {project.role === "owner" && (
+          {isOwned && (
             <>
               <Button
                 variant="ghost"
