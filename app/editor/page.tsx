@@ -1,28 +1,20 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import { Suspense } from "react";
+import { EditorFallback } from "@/components/editor/editor-fallback";
 import { EditorShell } from "@/components/editor/editor-shell";
+import { getCurrentIdentity } from "@/lib/project-access";
 import { getProjectLists } from "@/lib/projects";
 
 async function EditorHomeContent() {
-  const { userId } = await auth.protect();
-  const primaryEmail = (await currentUser())?.primaryEmailAddress;
-  // Sharing goes by email, so an unverified address must not grant access.
-  const isVerified = primaryEmail?.verification?.status === "verified";
+  const identity = await getCurrentIdentity();
+  if (!identity) return (await auth()).redirectToSignIn();
 
-  const projectLists = await getProjectLists({
-    userId,
-    email: isVerified ? primaryEmail.emailAddress : null,
-  });
-  return <EditorShell {...projectLists} />;
+  return <EditorShell {...await getProjectLists(identity)} />;
 }
 
 export default function EditorPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="h-14 border-b border-surface-border bg-surface" />
-      }
-    >
+    <Suspense fallback={<EditorFallback />}>
       <EditorHomeContent />
     </Suspense>
   );

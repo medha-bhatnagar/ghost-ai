@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Foundation: design system, editor chrome, auth, project dialogs, database schema, project APIs, and wired editor home complete
+- Foundation: design system, editor chrome, auth, project dialogs, database schema, project APIs, wired editor home, and workspace shell complete
 
 ## Current Goal
 
-- Start `feature-specs/08-editor-workspace-shell.md`.
+- Start `feature-specs/09-share-dialog.md`.
 
 ## Completed
 
@@ -18,7 +18,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 04 Project dialogs and editor home (`feature-specs/04-project-dialogs.md`): editor home, Create/Rename/Delete dialogs, owner-only sidebar actions, and the mobile scrim.
 - 05 Prisma (`feature-specs/05-prisma.md`): `Project` and `ProjectCollaborator` models, the `lib/prisma.ts` singleton, and the applied `init_projects` migration.
 - 06 Project APIs (`feature-specs/06-project-apis.md`): list, create, rename, and delete under `app/api/projects`.
-- 07 Wire editor home (`feature-specs/07-wire-editor-home.md`): `/editor` loads owned and shared projects on the server, and the dialogs save through the API. Create navigates to `/editor/[roomId]`, which returns a 404 until spec 08.
+- 07 Wire editor home (`feature-specs/07-wire-editor-home.md`): `/editor` loads owned and shared projects on the server, and the dialogs save through the API. Create navigates to `/editor/[roomId]`.
+- 08 Editor workspace shell (`feature-specs/08-editor-workspace-shell.md`): `/editor/[roomId]` with access checks, `AccessDenied`, and placeholders for the canvas and AI chat. Sidebar projects link to their workspace. The Share button is disabled until spec 09.
 
 ## In Progress
 
@@ -26,7 +27,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- 08 Editor workspace shell (`feature-specs/08-editor-workspace-shell.md`)
+- 09 Share dialog (`feature-specs/09-share-dialog.md`)
 
 ## Open Questions
 
@@ -49,6 +50,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - Signed-out `/api/*` requests get a JSON 401 from `proxy.ts`. Route handlers check `auth()` again and return 401 themselves, because `auth.protect()` answers API requests with a 404 or a redirect.
 - API errors are `{ error: string }`. Project mutations filter on `ownerId` in the query itself, then return 403 for another user's project or 404 for a missing one.
 - `next build` needs `DATABASE_URL`, because it loads the API routes and `lib/prisma.ts` throws without it.
+- `lib/project-access.ts` is the only place that decides who can open a project. `getCurrentIdentity()` returns null when signed out, and `getAccessibleProject()` returns null for both missing and forbidden projects, so the page cannot reveal which projects exist.
+- `components/editor/editor-frame.tsx` holds the navbar, project sidebar, and dialogs. `EditorShell` (home) and `WorkspaceShell` both render inside it.
 
 ## Session Notes
 
