@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Foundation: design system, editor chrome, auth, and project dialogs complete
+- Foundation: design system, editor chrome, auth, project dialogs, and database schema complete
 
 ## Current Goal
 
-- Start `feature-specs/05-prisma.md`.
+- Start `feature-specs/06-project-apis.md`.
 
 ## Completed
 
@@ -16,6 +16,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - 02 Editor chrome (`feature-specs/02-editor-chrome.md`): `EditorNavbar`, `ProjectSidebar`, and the `EditorDialog` pattern in `components/editor/`.
 - 03 Auth (`feature-specs/03-auth.md`): Clerk provider and theme, `/sign-in` and `/sign-up` pages, default-deny `proxy.ts`, `/` redirects, and `UserButton` in the editor navbar.
 - 04 Project dialogs and editor home (`feature-specs/04-project-dialogs.md`): editor home, Create/Rename/Delete dialogs, owner-only sidebar actions, and the mobile scrim. Uses mock data; changes reset on reload.
+- 05 Prisma (`feature-specs/05-prisma.md`): `Project` and `ProjectCollaborator` models, the `lib/prisma.ts` singleton, and the applied `init_projects` migration.
 
 ## In Progress
 
@@ -23,7 +24,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- 05 Prisma (`feature-specs/05-prisma.md`)
+- 06 Project APIs (`feature-specs/06-project-apis.md`)
 
 ## Open Questions
 
@@ -39,6 +40,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - The auth pages' left panel is tinted with `bg-brand-dim` and shows an example prompt and its diagram (`components/auth/example-architecture.tsx`), hidden on short screens.
 - Clerk theming lives in `lib/clerk-appearance.ts`: the `dark` theme with variables pointing at `globals.css` tokens.
 - `hooks/use-project-dialogs.ts` owns the project list, dialog, form, and loading state. It simulates each request with a short delay over `lib/mock-projects.ts`; spec 07 replaces both with the real API.
+- Prisma stays on version 7: `@prisma/client` and `@prisma/adapter-pg` have no stable 8 release. `prisma7.config.ts` must stay in the project root, or the CLI does not find it. It reads `DATABASE_URL` from `.env.local`, then `.env`.
+- Import `prisma` from `lib/prisma.ts` and types from `@/app/generated/prisma/client`, not from `@prisma/client`.
 
 ## Session Notes
 
