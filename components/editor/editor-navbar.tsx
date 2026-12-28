@@ -1,5 +1,6 @@
 "use client"
 
+import { UserButton } from "@clerk/nextjs"
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -28,7 +29,9 @@ export function EditorNavbar({
         </Button>
       </div>
       <div className="flex items-center justify-self-center" />
-      <div className="flex items-center justify-self-end" />
+      <div className="flex items-center justify-self-end">
+        <UserButton />
+      </div>
     </header>
   )
 }

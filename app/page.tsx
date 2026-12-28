@@ -1,7 +1,16 @@
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+async function RedirectToEditor() {
+  await auth.protect();
+  return redirect("/editor");
+}
+
 export default function Home() {
   return (
-    <div className="flex flex-1 items-center justify-center">
-      <h1 className="text-4xl font-semibold tracking-tight">ghost ai</h1>
-    </div>
+    <Suspense>
+      <RedirectToEditor />
+    </Suspense>
   );
 }
