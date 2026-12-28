@@ -18,7 +18,8 @@
 - `trigger` — Long-running background jobs: AI design generation and spec generation.
 - `lib` — Shared infrastructure: Prisma client, access control helpers, and utilities.
 - `components` — UI composition: canvas surfaces, sidebars, dialogs, and interactive elements.
-- `prisma` — Database schema and generated client output.
+- `prisma` — Database schema and migrations.
+- `app/generated/prisma` — Generated Prisma client. Gitignored; run `npx prisma generate` to rebuild it.
 - `data` — Legacy local directory. Not used for new artifacts.
 
 ## Storage Model

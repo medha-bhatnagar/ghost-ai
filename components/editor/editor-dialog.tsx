@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import {
   Dialog,
@@ -14,6 +14,7 @@ import {
 interface EditorDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  initialFocus?: ComponentProps<typeof DialogContent>["initialFocus"]
   title: ReactNode
   description?: ReactNode
   footer?: ReactNode
@@ -23,6 +24,7 @@ interface EditorDialogProps {
 export function EditorDialog({
   open,
   onOpenChange,
+  initialFocus,
   title,
   description,
   footer,
@@ -30,7 +32,10 @@ export function EditorDialog({
 }: EditorDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => onOpenChange(nextOpen)}>
-      <DialogContent className="gap-6 rounded-3xl bg-surface p-6 text-copy-primary ring-surface-border sm:max-w-md">
+      <DialogContent
+        initialFocus={initialFocus}
+        className="gap-6 rounded-3xl bg-surface p-6 text-copy-primary ring-surface-border sm:max-w-md"
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && (
