@@ -1,9 +1,16 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
+// The env vars may be unset, blank, or absolute URLs. An empty path here would
+// make every route public, so those cases use the fallback.
+function toPublicPath(url: string | undefined, fallback: string) {
+  const { pathname } = new URL(url?.trim() || fallback, "http://localhost");
+  return pathname.replace(/\/+$/, "") || fallback;
+}
+
 const PUBLIC_PATHS = [
-  process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
-  process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL,
-].filter((path) => path !== undefined);
+  toPublicPath(process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL, "/sign-in"),
+  toPublicPath(process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL, "/sign-up"),
+];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(
