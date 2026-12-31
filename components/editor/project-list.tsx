@@ -1,18 +1,24 @@
 "use client"
 
 import { Pencil, Trash2 } from "lucide-react"
+import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import type { Project } from "@/types/project"
 
 interface ProjectListProps {
   projects: Project[]
+  isOwned: boolean
+  activeProjectId?: string
   onRename: (project: Project) => void
   onDelete: (project: Project) => void
 }
 
 export function ProjectList({
   projects,
+  isOwned,
+  activeProjectId,
   onRename,
   onDelete,
 }: ProjectListProps) {
@@ -21,15 +27,20 @@ export function ProjectList({
       {projects.map((project) => (
         <li
           key={project.id}
-          className="flex h-9 items-center gap-1 rounded-xl pr-1 pl-3 hover:bg-subtle"
+          className={cn(
+            "flex h-9 items-center gap-1 rounded-xl pr-1",
+            project.id === activeProjectId ? "bg-accent-dim" : "hover:bg-subtle"
+          )}
         >
-          <span
+          <Link
+            href={`/editor/${project.id}`}
             title={project.name}
-            className="min-w-0 flex-1 truncate text-copy-secondary"
+            aria-current={project.id === activeProjectId ? "page" : undefined}
+            className="min-w-0 flex-1 truncate rounded-xl py-2 pl-3 text-copy-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:text-brand"
           >
             {project.name}
-          </span>
-          {project.role === "owner" && (
+          </Link>
+          {isOwned && (
             <>
               <Button
                 variant="ghost"

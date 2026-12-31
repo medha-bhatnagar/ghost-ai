@@ -41,8 +41,21 @@
 - Do not store large generated content directly in the database.
 - Task run records are first-class relational data — treat ownership and run IDs as verified before any token issuance.
 
+## Testing
+
+- Every feature ships with tests. `TESTING.md` says which level to use and how to write them.
+- Every API route has integration tests for bad input, signed-out users, and users without access.
+- Every bug fix starts with a test that fails because of the bug.
+- Do not add test-only code to the app. Replace outside services at their edge.
+- Name unit and integration tests `*.test.ts` or `*.test.tsx`, and E2E tests `*.spec.ts`. Unit tests mirror the path of the file they test.
+- Name each test after the behavior it proves, such as "does not let a collaborator delete".
+- Test what a user or API caller can observe, not internal state or implementation details.
+- Each test sets up its own data and passes alone and in any order.
+- Do not commit `.only`, skipped tests, fixed waits, or retries that hide a flaky test.
+
 ## File Organization
 
+- `tests/` — unit, integration, and E2E tests, with their shared helpers.
 - `lib/` — shared infrastructure: Prisma client, auth helpers, utilities.
 - `trigger/` — all durable background tasks and AI workflows.
 - `components/` — UI composition only; no business logic.

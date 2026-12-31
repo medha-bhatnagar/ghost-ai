@@ -1,44 +1,23 @@
 "use client"
 
-import { useState } from "react"
-
+import { EditorFrame } from "@/components/editor/editor-frame"
 import { EditorHome } from "@/components/editor/editor-home"
-import { EditorNavbar } from "@/components/editor/editor-navbar"
-import { ProjectDialogs } from "@/components/editor/project-dialogs"
-import { ProjectSidebar } from "@/components/editor/project-sidebar"
-import { useProjectDialogs } from "@/hooks/use-project-dialogs"
+import { useProjectActions } from "@/hooks/use-project-actions"
+import type { Project } from "@/types/project"
 
-export function EditorShell() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
-  const projectDialogs = useProjectDialogs()
+interface EditorShellProps {
+  ownedProjects: Project[]
+  sharedProjects: Project[]
+}
+
+export function EditorShell(projectLists: EditorShellProps) {
+  const projectActions = useProjectActions()
 
   return (
-    <div className="flex h-dvh flex-col">
-      <EditorNavbar
-        isSidebarOpen={isSidebarOpen}
-        onToggleSidebar={() => setIsSidebarOpen((isOpen) => !isOpen)}
-      />
-      <ProjectSidebar
-        isOpen={isSidebarOpen}
-        projects={projectDialogs.projects}
-        onClose={() => setIsSidebarOpen(false)}
-        onCreateProject={projectDialogs.openCreate}
-        onRenameProject={projectDialogs.openRename}
-        onDeleteProject={projectDialogs.openDelete}
-      />
+    <EditorFrame {...projectLists} projectActions={projectActions}>
       <main className="min-h-0 flex-1">
-        <EditorHome onCreateProject={projectDialogs.openCreate} />
+        <EditorHome onCreateProject={projectActions.openCreate} />
       </main>
-      <ProjectDialogs
-        dialog={projectDialogs.dialog}
-        isOpen={projectDialogs.isOpen}
-        name={projectDialogs.name}
-        isLoading={projectDialogs.isLoading}
-        canSubmit={projectDialogs.canSubmit}
-        onNameChange={projectDialogs.setName}
-        onClose={projectDialogs.close}
-        onSubmit={projectDialogs.submit}
-      />
-    </div>
+    </EditorFrame>
   )
 }

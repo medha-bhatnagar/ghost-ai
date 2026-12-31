@@ -2,21 +2,11 @@ import { auth } from "@clerk/nextjs/server"
 
 import { errorResponse, readJsonObject } from "@/lib/api"
 import { prisma } from "@/lib/prisma"
+import { notOwnedResponse } from "@/lib/project-access"
 
 type ProjectRouteContext = RouteContext<"/api/projects/[projectId]">
 
 // Mutations filter on `ownerId`, so they change nothing for a non-owner.
-// This explains why nothing changed.
-async function notOwnedResponse(projectId: string) {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { id: true },
-  })
-  return project
-    ? errorResponse(403, "Forbidden")
-    : errorResponse(404, "Project not found")
-}
-
 export async function PATCH(request: Request, { params }: ProjectRouteContext) {
   const { userId } = await auth()
   if (!userId) return errorResponse(401, "Unauthorized")

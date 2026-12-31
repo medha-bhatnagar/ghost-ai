@@ -10,7 +10,9 @@ import type { Project } from "@/types/project"
 
 interface ProjectSidebarProps {
   isOpen: boolean
-  projects: Project[]
+  ownedProjects: Project[]
+  sharedProjects: Project[]
+  activeProjectId?: string
   onClose: () => void
   onCreateProject: () => void
   onRenameProject: (project: Project) => void
@@ -19,7 +21,9 @@ interface ProjectSidebarProps {
 
 export function ProjectSidebar({
   isOpen,
-  projects,
+  ownedProjects,
+  sharedProjects,
+  activeProjectId,
   onClose,
   onCreateProject,
   onRenameProject,
@@ -30,15 +34,21 @@ export function ProjectSidebar({
       value: "my-projects",
       label: "My Projects",
       emptyMessage: "No projects yet",
-      projects: projects.filter((project) => project.role === "owner"),
+      projects: ownedProjects,
+      isOwned: true,
     },
     {
       value: "shared",
       label: "Shared",
       emptyMessage: "No shared projects yet",
-      projects: projects.filter((project) => project.role === "collaborator"),
+      projects: sharedProjects,
+      isOwned: false,
     },
   ]
+
+  const isActiveShared = sharedProjects.some(
+    (project) => project.id === activeProjectId
+  )
 
   return (
     <>
@@ -71,7 +81,10 @@ export function ProjectSidebar({
           </Button>
         </div>
 
-        <Tabs defaultValue="my-projects" className="min-h-0 flex-1 p-3">
+        <Tabs
+          defaultValue={isActiveShared ? "shared" : "my-projects"}
+          className="min-h-0 flex-1 p-3"
+        >
           <TabsList className="w-full">
             {tabs.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value}>
@@ -88,6 +101,8 @@ export function ProjectSidebar({
               {tab.projects.length > 0 ? (
                 <ProjectList
                   projects={tab.projects}
+                  isOwned={tab.isOwned}
+                  activeProjectId={activeProjectId}
                   onRename={onRenameProject}
                   onDelete={onDeleteProject}
                 />

@@ -5,13 +5,14 @@ import { useId } from "react"
 import { EditorDialog } from "@/components/editor/editor-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type { ProjectDialog } from "@/hooks/use-project-dialogs"
-import { slugify } from "@/lib/slugify"
+import type { ProjectDialog } from "@/hooks/use-project-actions"
 
 interface ProjectDialogsProps {
   dialog: ProjectDialog
   isOpen: boolean
   name: string
+  roomId: string | null
+  error: string | null
   isLoading: boolean
   canSubmit: boolean
   onNameChange: (name: string) => void
@@ -49,6 +50,8 @@ export function ProjectDialogs({
   dialog,
   isOpen,
   name,
+  roomId,
+  error,
   isLoading,
   canSubmit,
   onNameChange,
@@ -115,13 +118,18 @@ export function ProjectDialogs({
           />
           {dialog.type === "create" && (
             <p className="text-xs wrap-anywhere text-copy-muted">
-              Slug:{" "}
+              Room ID:{" "}
               <span className="font-mono text-copy-secondary">
-                {slugify(name) || "—"}
+                {roomId ?? "—"}
               </span>
             </p>
           )}
         </form>
+      )}
+      {error && (
+        <p role="alert" className="text-error">
+          {error}
+        </p>
       )}
     </EditorDialog>
   )
