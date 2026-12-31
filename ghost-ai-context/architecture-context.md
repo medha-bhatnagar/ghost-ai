@@ -11,6 +11,7 @@
 | Canvas           | Liveblocks + React Flow | Real-time collaborative canvas, presence, and cursors          |
 | Background tasks | Trigger.dev             | Durable AI generation workflows                                |
 | Artifact storage | Vercel Blob             | Canvas snapshots and generated Markdown specs                  |
+| Testing          | Vitest + Playwright     | Unit, integration, and end-to-end tests                        |
 
 ## System Boundaries
 
@@ -20,6 +21,7 @@
 - `components` — UI composition: canvas surfaces, sidebars, dialogs, and interactive elements.
 - `prisma` — Database schema and migrations.
 - `app/generated/prisma` — Generated Prisma client. Gitignored; run `npx prisma generate` to rebuild it.
+- `tests` — Automated tests and stand-ins for outside services. App code never imports from it.
 - `data` — Legacy local directory. Not used for new artifacts.
 
 ## Storage Model
@@ -59,6 +61,15 @@
 - Input: current canvas graph and project context.
 - Execution: durable background task via Trigger.dev.
 - Output: Markdown technical spec saved to the filesystem and linked to the project in the database.
+
+## Testing Boundaries
+
+- Tests never use production services, credentials, or user data.
+- Integration and E2E tests run against a disposable PostgreSQL database built from `prisma/migrations`.
+- Outside services are replaced at their edge. Access control and persistence always run for real in integration and E2E tests.
+- E2E tests run the production build without test-only code.
+
+See `TESTING.md` for the strategy.
 
 ## Invariants
 
