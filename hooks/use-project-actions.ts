@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 
+import { sendRequest } from "@/lib/api-client"
 import { buildRoomId, createRoomIdSuffix } from "@/lib/room-id"
 import type { Project } from "@/types/project"
 
@@ -15,15 +16,6 @@ const ERROR_MESSAGES: Record<ProjectDialog["type"], string> = {
   create: "Could not create the project. Try again.",
   rename: "Could not rename the project. Try again.",
   delete: "Could not delete the project. Try again.",
-}
-
-async function sendRequest(method: string, url: string, body?: object) {
-  const response = await fetch(url, {
-    method,
-    headers: body && { "Content-Type": "application/json" },
-    body: body && JSON.stringify(body),
-  })
-  if (!response.ok) throw new Error(`${method} ${url}: ${response.status}`)
 }
 
 export function useProjectActions() {

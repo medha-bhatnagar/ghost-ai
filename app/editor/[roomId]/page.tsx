@@ -13,13 +13,16 @@ async function WorkspaceContent({ params }: Pick<WorkspacePageProps, "params">) 
   if (!identity) return (await auth()).redirectToSignIn();
 
   const { roomId } = await params;
-  const [project, projectLists] = await Promise.all([
+  const [access, projectLists] = await Promise.all([
     getAccessibleProject(roomId, identity),
     getProjectLists(identity),
   ]);
-  if (!project) return <AccessDenied />;
+  if (!access) return <AccessDenied />;
 
-  return <WorkspaceShell project={project} {...projectLists} />;
+  const { isOwner, ...project } = access;
+  return (
+    <WorkspaceShell project={project} isOwner={isOwner} {...projectLists} />
+  );
 }
 
 export default function WorkspacePage({ params }: WorkspacePageProps) {

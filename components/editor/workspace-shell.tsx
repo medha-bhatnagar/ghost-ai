@@ -1,9 +1,10 @@
 "use client"
 
-import { PanelRightClose, PanelRightOpen, Share2 } from "lucide-react"
+import { PanelRightClose, PanelRightOpen } from "lucide-react"
 import { useState } from "react"
 
 import { EditorFrame } from "@/components/editor/editor-frame"
+import { ShareDialog } from "@/components/editor/share-dialog"
 import { Button } from "@/components/ui/button"
 import { useProjectActions } from "@/hooks/use-project-actions"
 import { cn } from "@/lib/utils"
@@ -11,12 +12,14 @@ import type { Project } from "@/types/project"
 
 interface WorkspaceShellProps {
   project: Project
+  isOwner: boolean
   ownedProjects: Project[]
   sharedProjects: Project[]
 }
 
 export function WorkspaceShell({
   project,
+  isOwner,
   ...projectLists
 }: WorkspaceShellProps) {
   const projectActions = useProjectActions()
@@ -30,11 +33,7 @@ export function WorkspaceShell({
       activeProject={project}
       navbarActions={
         <>
-          {/* Disabled until the share dialog exists (spec 09). */}
-          <Button variant="outline" disabled>
-            <Share2 data-icon="inline-start" />
-            Share
-          </Button>
+          <ShareDialog key={project.id} project={project} isOwner={isOwner} />
           <Button
             variant="ghost"
             size="icon"
