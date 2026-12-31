@@ -21,11 +21,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - 07 Wire editor home (`feature-specs/07-wire-editor-home.md`): `/editor` loads owned and shared projects on the server, and the dialogs save through the API. Create navigates to `/editor/[roomId]`.
 - 08 Editor workspace shell (`feature-specs/08-editor-workspace-shell.md`): `/editor/[roomId]` with access checks, `AccessDenied`, and placeholders for the canvas and AI chat. Sidebar projects link to their workspace.
 - 09 Share dialog (`feature-specs/09-share-dialog.md`): owners invite, remove, and copy the project link; collaborators see a read-only list. API under `app/api/projects/[projectId]/collaborators`.
-- Testing infrastructure (`TESTING.md`): Vitest unit and integration tests and Playwright E2E tests for specs 03–09. Verified locally on macOS with `npm run check`.
+- Testing infrastructure (`TESTING.md`): Vitest unit and integration tests and Playwright E2E tests for specs 03–09. `.github/workflows/test.yml` runs them on pull requests. Verified locally on macOS and on GitHub Actions.
 
 ## In Progress
 
-- Testing in CI: `.github/workflows/test.yml` is written but has never run on GitHub.
 - Testing plan for specs 10–29 (`TESTING.md`, "Planned coverage"): approved. Each part is built with its feature; none of it is built yet.
 
 ## Next Up
