@@ -23,6 +23,11 @@ async function openCreateDialog() {
   return { user, dialog: within(await screen.findByRole("dialog")) }
 }
 
+/** Answers a create the way the API does. */
+function created({ body }: { body: unknown }) {
+  return json(201, { project: body })
+}
+
 function getPreviewedId(dialog: ReturnType<typeof within>) {
   return dialog.getByText(/^Room ID:/).textContent!.replace("Room ID: ", "")
 }
@@ -38,7 +43,7 @@ describe("creating a project", () => {
   })
 
   it("sends the trimmed name and previewed ID, then opens the project", async () => {
-    const requests = stubApi(() => json(201, {}))
+    const requests = stubApi(created)
     const { user, dialog } = await openCreateDialog()
 
     await user.type(dialog.getByLabelText("Project name"), " Cafe Orders ")
@@ -61,7 +66,7 @@ describe("creating a project", () => {
     await user.type(dialog.getByLabelText("Project name"), "Once{Enter}{Enter}")
 
     expect(await dialog.findByRole("button", { name: "Creating…" })).toBeDisabled()
-    response.resolve(json(201, {}))
+    response.resolve(json(201, { project: { id: "once-1", name: "Once" } }))
     await waitFor(() => expect(router.push).toHaveBeenCalled())
     expect(requests).toHaveLength(1)
   })
@@ -84,12 +89,66 @@ describe("creating a project", () => {
     expect(router.push).not.toHaveBeenCalled()
   })
 
+  it.each(["Foo!", "Bar"])(
+    "saves the name %s when it was typed after a lost response",
+    async (newName) => {
+      let savedId: unknown
+      const requests = stubApi(({ method, body }) => {
+        const { id, name } = body as { id: string; name: string }
+        if (method === "PATCH") return json(200, { project: { id: savedId, name } })
+        if (id === savedId) return json(200, { project: { id, name: "Foo" } })
+        // The first create is saved, but its response never arrives.
+        savedId = id
+        throw new TypeError("Failed to fetch")
+      })
+      const { user, dialog } = await openCreateDialog()
+      const input = dialog.getByLabelText("Project name")
+      await user.type(input, "Foo{Enter}")
+      await dialog.findByRole("alert")
+
+      await user.clear(input)
+      await user.type(input, newName)
+      expect(getPreviewedId(dialog)).toBe(savedId)
+      await user.keyboard("{Enter}")
+
+      await waitFor(() =>
+        expect(router.push).toHaveBeenCalledWith(`/editor/${savedId}`)
+      )
+      expect(requests.slice(1)).toEqual([
+        {
+          method: "POST",
+          url: "/api/projects",
+          body: { id: savedId, name: newName },
+        },
+        {
+          method: "PATCH",
+          url: `/api/projects/${savedId}`,
+          body: { name: newName },
+        },
+      ])
+    }
+  )
+
+  it("stays open when the edited name cannot be saved", async () => {
+    stubApi(({ method, body }) =>
+      method === "PATCH"
+        ? json(500, { error: "Down" })
+        : json(200, { project: { id: (body as { id: string }).id, name: "Old" } })
+    )
+    const { user, dialog } = await openCreateDialog()
+    await user.type(dialog.getByLabelText("Project name"), "New{Enter}")
+
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Try again")
+    expect(dialog.getByLabelText("Project name")).toHaveValue("New")
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
   it("picks a new ID after a conflict, so a retry can succeed", async () => {
     let takenId: unknown
-    const requests = stubApi(({ body }) => {
-      const { id } = body as { id: string }
+    const requests = stubApi((request) => {
+      const { id } = request.body as { id: string }
       takenId ??= id
-      return id === takenId ? json(409, { error: "Taken" }) : json(201, {})
+      return id === takenId ? json(409, { error: "Taken" }) : created(request)
     })
     const { user, dialog } = await openCreateDialog()
     await user.type(dialog.getByLabelText("Project name"), "Taken{Enter}")

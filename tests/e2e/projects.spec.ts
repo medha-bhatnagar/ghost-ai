@@ -131,3 +131,32 @@ test("on a phone, a long project name leaves every navbar button usable", async 
   await page.mouse.click(380, 500)
   await expect(sidebar).not.toBeInViewport()
 })
+
+test("retrying after a lost response keeps one project with the edited name", async ({
+  signIn,
+}) => {
+  const { page, request } = await signIn()
+  const { dialog, projectName } = editor(page)
+  // The server saves the project, but the browser never gets the answer.
+  await page.route(
+    "/api/projects",
+    async (route) => {
+      await route.fetch()
+      await route.abort()
+    },
+    { times: 1 }
+  )
+
+  await page.goto("/editor")
+  await page.getByRole("main").getByRole("button", { name: "New Project" }).click()
+  await dialog.getByLabel("Project name").fill("Foo")
+  await page.keyboard.press("Enter")
+  await expect(dialog.getByRole("alert")).toBeVisible()
+
+  await dialog.getByLabel("Project name").fill("Bar")
+  await page.keyboard.press("Enter")
+
+  await expect(projectName).toHaveText("Bar")
+  const { projects } = await (await request.get("/api/projects")).json()
+  expect(projects.map(({ name }: { name: string }) => name)).toEqual(["Bar"])
+})

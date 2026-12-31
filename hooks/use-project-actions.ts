@@ -8,7 +8,12 @@ import { buildRoomId, createRoomIdSuffix } from "@/lib/room-id"
 import type { Project } from "@/types/project"
 
 export type ProjectDialog =
-  | { type: "create"; roomIdSuffix: string }
+  | {
+      type: "create"
+      roomIdSuffix: string
+      /** Set after a failed create, which may have been saved with this ID. */
+      attemptedId?: string
+    }
   | { type: "rename"; project: Project }
   | { type: "delete"; project: Project }
 
@@ -20,6 +25,14 @@ const ERROR_MESSAGES: Record<ProjectDialog["type"], string> = {
 
 const ID_CONFLICT_MESSAGE =
   "That room ID was already taken, so it has been changed. Try again."
+
+/** The ID stays the same after a failed attempt, even if the name changes. */
+function getCreateId(
+  dialog: Extract<ProjectDialog, { type: "create" }>,
+  name: string
+) {
+  return dialog.attemptedId ?? buildRoomId(name, dialog.roomIdSuffix)
+}
 
 export function useProjectActions() {
   const router = useRouter()
@@ -38,7 +51,7 @@ export function useProjectActions() {
   const canSubmit = !isLoading && (dialog.type === "delete" || trimmedName !== "")
   const roomId =
     dialog.type === "create" && trimmedName
-      ? buildRoomId(trimmedName, dialog.roomIdSuffix)
+      ? getCreateId(dialog, trimmedName)
       : null
 
   function open(nextDialog: ProjectDialog) {
@@ -56,8 +69,16 @@ export function useProjectActions() {
   async function save(): Promise<(() => void) | undefined> {
     switch (dialog.type) {
       case "create": {
-        const id = buildRoomId(trimmedName, dialog.roomIdSuffix)
-        await sendRequest("POST", "/api/projects", { id, name: trimmedName })
+        const id = getCreateId(dialog, trimmedName)
+        const response = await sendRequest("POST", "/api/projects", {
+          id,
+          name: trimmedName,
+        })
+        const { project }: { project: Project } = await response.json()
+        // An earlier attempt was saved, and the name was edited since.
+        if (project.name !== trimmedName) {
+          await sendRequest("PATCH", `/api/projects/${id}`, { name: trimmedName })
+        }
         return () => router.push(`/editor/${id}`)
       }
       case "rename":
@@ -88,15 +109,14 @@ export function useProjectActions() {
           setIsOpen(false)
         })
       } catch (error) {
-        if (
-          dialog.type === "create" &&
-          error instanceof ApiError &&
-          error.status === 409
-        ) {
-          // The same ID would fail again.
-          setDialog({ type: "create", roomIdSuffix: createRoomIdSuffix() })
-          setError(ID_CONFLICT_MESSAGE)
-          return
+        if (dialog.type === "create") {
+          if (error instanceof ApiError && error.status === 409) {
+            // The same ID would fail again.
+            setDialog({ type: "create", roomIdSuffix: createRoomIdSuffix() })
+            setError(ID_CONFLICT_MESSAGE)
+            return
+          }
+          setDialog({ ...dialog, attemptedId: getCreateId(dialog, trimmedName) })
         }
         setError(ERROR_MESSAGES[dialog.type])
       }
