@@ -83,7 +83,7 @@ tests/
 
 `tests/e2e/support/fake-clerk.ts` answers the few Clerk API requests that the app makes and signs session tokens. The app points at it through environment variables, so it runs the real Clerk SDK and has no test-only code. Clerk's browser script is blocked.
 
-Next.js also reads your `.env.local`. If a file like that sets a variable that the tests do not replace, the E2E server stops and names it, so a real key cannot reach a test.
+Next.js also reads your `.env.local`. If a file like that sets a variable that the tests do not replace, the E2E server stops and names it, so a real key cannot reach a test. Variables exported in your shell do not reach the app either, apart from a short list of system ones in `server.ts`.
 
 ## Mocking conventions
 

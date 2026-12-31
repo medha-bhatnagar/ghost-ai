@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile } from "node:fs/promises"
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { createServer, type AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -35,6 +35,17 @@ async function applyMigrations(postgres: EmbeddedPostgres) {
   }
 }
 
+async function stopDatabase(postgres: EmbeddedPostgres, databaseDir: string) {
+  const server = postgres["process"]
+  if (server && (server.exitCode !== null || server.signalCode !== null)) {
+    // `stop()` would wait forever for a server that has already exited.
+    postgres["process"] = undefined
+  }
+  await postgres.stop()
+  // `stop()` leaves the files behind when no server was running.
+  await rm(databaseDir, { recursive: true, force: true })
+}
+
 /**
  * Starts an empty, disposable Postgres with this project's migrations applied.
  * It never uses `DATABASE_URL`, so tests cannot touch a real database.
@@ -62,7 +73,7 @@ export async function startTestDatabase() {
     await postgres.start()
     await applyMigrations(postgres)
   } catch (error) {
-    await postgres.stop().catch(() => {})
+    await stopDatabase(postgres, databaseDir).catch(() => {})
     throw new Error(`Test database did not start:\n${log.join("\n")}`, {
       cause: error,
     })
@@ -70,6 +81,6 @@ export async function startTestDatabase() {
 
   return {
     url: `postgresql://postgres:postgres@127.0.0.1:${port}/postgres`,
-    stop: () => postgres.stop(),
+    stop: () => stopDatabase(postgres, databaseDir),
   }
 }

@@ -48,6 +48,30 @@ function assertNoRealEnv(testEnv: Record<string, string>) {
   }
 }
 
+// Next.js gets nothing else from the shell, so an exported key or Clerk setting
+// cannot reach the app.
+const SYSTEM_VARIABLES = [
+  "CI",
+  "HOME",
+  "HTTP_PROXY",
+  "HTTPS_PROXY",
+  "LANG",
+  "NODE_EXTRA_CA_CERTS",
+  "NO_PROXY",
+  "PATH",
+  "TERM",
+  "TMPDIR",
+]
+
+function getSystemEnv() {
+  return Object.fromEntries(
+    SYSTEM_VARIABLES.filter((name) => name in process.env).map((name) => [
+      name,
+      process.env[name],
+    ])
+  )
+}
+
 async function main() {
   assertNoRealEnv(getTestEnv(""))
 
@@ -66,7 +90,7 @@ async function main() {
     process.exit(exitCode)
   }
 
-  const env = { ...process.env, ...getTestEnv(database.url) }
+  const env = { ...getSystemEnv(), ...getTestEnv(database.url) } as NodeJS.ProcessEnv
   function runNext(...args: string[]) {
     const child = spawn(process.execPath, [NEXT_BIN, ...args], {
       env,
