@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 
-import { sendRequest } from "@/lib/api-client"
+import { ApiError, sendRequest } from "@/lib/api-client"
 import { buildRoomId, createRoomIdSuffix } from "@/lib/room-id"
 import type { Project } from "@/types/project"
 
@@ -17,6 +17,9 @@ const ERROR_MESSAGES: Record<ProjectDialog["type"], string> = {
   rename: "Could not rename the project. Try again.",
   delete: "Could not delete the project. Try again.",
 }
+
+const ID_CONFLICT_MESSAGE =
+  "That room ID was already taken, so it has been changed. Try again."
 
 export function useProjectActions() {
   const router = useRouter()
@@ -84,7 +87,17 @@ export function useProjectActions() {
           router.refresh()
           setIsOpen(false)
         })
-      } catch {
+      } catch (error) {
+        if (
+          dialog.type === "create" &&
+          error instanceof ApiError &&
+          error.status === 409
+        ) {
+          // The same ID would fail again.
+          setDialog({ type: "create", roomIdSuffix: createRoomIdSuffix() })
+          setError(ID_CONFLICT_MESSAGE)
+          return
+        }
         setError(ERROR_MESSAGES[dialog.type])
       }
     })

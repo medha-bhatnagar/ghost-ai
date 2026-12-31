@@ -39,7 +39,14 @@ export async function POST(request: Request) {
     data: { id, ownerId: userId, name: name.trim() || DEFAULT_PROJECT_NAME },
     skipDuplicates: true,
   })
-  return project
-    ? Response.json({ project }, { status: 201 })
+  if (project) return Response.json({ project }, { status: 201 })
+
+  // The user may be retrying a create whose response was lost.
+  // Without the `id` check, Prisma would match any project they own.
+  const existingProject =
+    id !== undefined &&
+    (await prisma.project.findFirst({ where: { id, ownerId: userId } }))
+  return existingProject
+    ? Response.json({ project: existingProject })
     : errorResponse(409, "Project ID is already in use")
 }
